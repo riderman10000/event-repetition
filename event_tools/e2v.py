@@ -236,7 +236,68 @@ def get_event_frame(events,
             prev_time = time_stamp 
     # print(f"[time stamp] -- timestamp {time_stamp}  -- prevstamp -- {prev_time} -- diff {((time_stamp - prev_time)/1000)}")
         
+def get_event_frames_dynamic(events, width=128, height=128, decay=0.0009, 
+                             max_events_per_bin=100, device='cuda', visualize=False):
+    """
+    Dynamic binning version of get_event_frames, adapting to event timing.
+    
+    Parameters:
+        events: torch.Tensor of shape [N, 3] (timestamp [µs], x, y)
+        max_events_per_bin: Maximum events before forcing a new bin
+        decay: Decay factor per microsecond (adjusted dynamically)
+    """
+    timestamps = events[:, 0]
+    xs = events[:, 1].long()
+    ys = events[:, 2].long()
 
+    # Compute inter-event intervals and dynamic threshold
+    time_diffs = torch.diff(timestamps)
+    dynamic_threshold = torch.quantile(time_diffs, 0.95).item()  # 95th percentile as break point
+    print(f"Dynamic threshold (µs): {dynamic_threshold}")
+
+    # Initialize frame list and current bin
+    frames = []
+    current_frame = torch.zeros((height, width), device=device)
+    current_events = 0
+    last_timestamp = timestamps[0]
+
+    # Process events dynamically
+    for i in range(len(timestamps)):
+        t, x, y = timestamps[i], xs[i], ys[i]
+        time_diff = t - last_timestamp if i > 0 else 0
+
+        # Apply decay based on time difference
+        import math
+        decay_factor = math.exp(-decay * time_diff)  # Dynamic decay
+        current_frame = current_frame * decay_factor
+        current_frame[current_frame < 0] = 0
+
+        # Add spike
+        current_frame[y, x] = 1.0
+        current_events += 1
+
+        # Check for new bin: large time gap or max events
+        if (time_diff > dynamic_threshold and i > 0) or current_events >= max_events_per_bin:
+            frames.append(current_frame.clone())
+            current_frame = torch.zeros((height, width), device=device)
+            current_events = 0
+
+        last_timestamp = t
+
+    # Append the last frame if it has events
+    if current_frame.max() > 0:
+        frames.append(current_frame)
+
+    frames = torch.stack(frames)  # [num_dynamic_frames, H, W]
+    frames = torch.clip(frames, 0, 1.0)
+
+    if visualize:
+        for i, frame in enumerate(frames):
+            plt.imshow(frame.cpu().numpy(), cmap='gray')
+            plt.title(f"Dynamic Frame {i}")
+            plt.pause(0.1)
+
+    return frames
 
 if __name__ == "__main__":
     

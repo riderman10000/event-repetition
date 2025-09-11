@@ -95,7 +95,6 @@ def visualize_events_opencv(events, width=128, height=128, time_window=1000):
     for event in events:
         time_stamp = event[0]
         print(f"event time: {time_stamp}")
-        
         x, y = int(event[1]), int(event[2])
         if not tl.is_with_in_manhattan_distance(prev_x, prev_y, x, y):
             prev_x, prev_y = x, y 
@@ -114,20 +113,20 @@ def visualize_events_opencv(events, width=128, height=128, time_window=1000):
         # img[:, 0] = vertical_fig
 
         
-        column_events[x] = 255
-        column_events = column_events - (decay * column_events)
-        column_events[column_events < 0] = 0
-        img[1, :] = column_events 
+        # column_events[x] = 255
+        # column_events = column_events - (decay * column_events)
+        # column_events[column_events < 0] = 0
+        # img[1, :] = column_events 
         
-        row_events[y] = 255
-        row_events = row_events - (decay * row_events)
-        row_events[row_events < 0] = 0
-        img[:, 1] = row_events 
+        # row_events[y] = 255
+        # row_events = row_events - (decay * row_events)
+        # row_events[row_events < 0] = 0
+        # img[:, 1] = row_events 
                 
         # Display image using OpenCV
         cv2.imshow('Event Camera Visualization', cv2.resize(img, (width*2, height*2) ))
         
-        k = cv2.waitKey(1)
+        k = cv2.pollKey()
         if k == ord('q'):
             break
         # if time_stamp%time_window == 0:
@@ -140,10 +139,10 @@ def main():
     events = load_event_data('./event_csv/split_data/class7/user02_lab.csv')  # Replace with your actual file path
 
     # Visualize using scatter plot (spatial distribution)
-    visualize_events_scatter(events)
+    # visualize_events_scatter(events)
 
     # Visualize as an intensity image over time
-    generate_intensity_image(events, time_window=5000)  # Example time window in ms
+    # generate_intensity_image(events, time_window=5000)  # Example time window in ms
 
     # Visualize in OpenCV (real-time display)
     visualize_events_opencv(events)

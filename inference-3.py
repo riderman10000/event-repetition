@@ -336,7 +336,9 @@ def main(model, event_csv_file, train_stdp=False):
 
 if __name__ == "__main__":
     model = load_model(WEIGHTS_PATH, device)
-    files = sorted(glob.glob(f"./event_csv/split_data/class6/*.csv"))
+    # files = sorted(glob.glob(f"./event_csv/split_data/class6/*.csv"))
+    files = sorted(glob.glob(f"/home/rlwagun/Desktop/yclsa-event-csv/swinging/*.csv"))
+    
     # for i in range(10):
     
     df = pd.DataFrame(

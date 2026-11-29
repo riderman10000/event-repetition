@@ -136,6 +136,13 @@ class RepNet(nn.Module):
         # normalizing the values 
         x = (x - x.min())/(x.max() - x.min())
         
+        
+        for S in x: 
+            print("SNR ")
+            diag = torch.mean(torch.diag(S))
+            off = torch.mean(S[torch.where(~torch.eye(S.shape[0],dtype=bool))])
+            print("mean diag", diag, "mean off-diag", off, "SNR", diag/(off+1e-12))
+        
         # Conv layer on top of the TSM
         x = self.tsm_conv(x.unsqueeze(1))
         x = x.movedim(1, 3).reshape(batch_size, seq_len, -1) # Flatten channels into N x D x C

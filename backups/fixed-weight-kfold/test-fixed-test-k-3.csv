@@ -1,0 +1,6 @@
+class,condition,width,height,pixel_threshold,lif_tau,w_init,proj_threshold,K,count
+class5,user02_fluorescent,128,128,0.05,0.05,0.5,0,5,7
+class5,user02_fluorescent_led,128,128,0.05,0.05,0.5,0,5,5
+class5,user02_lab,128,128,0.05,0.05,0.5,0,5,5
+class5,user02_led,128,128,0.05,0.05,0.5,0,5,3
+class5,user02_natural,128,128,0.05,0.05,0.5,0,5,4

@@ -128,16 +128,19 @@ def main(model, event_class, event_user, file_path=None):
     start_time = time.time()
     
     events = tl.load_event_data(event_csv_file_name)
+    
+    decay = 0.9 
+    
     # print('time taken to load event data: {:.2f} seconds'.format(time.time() - start_time))
     # print("Processing spikes...")
-    # spikes = process_events_to_spikes(events, decay, frame_interval)
+    spikes = process_events_to_spikes(events, decay, frame_interval)
     # events_np = np.array(events)  # shape [N, 3]
     events_tensor = torch.tensor(events, dtype=torch.float32, device='cuda')
 
-    decay = 0.9 
     spikes = e2v.get_event_frames_vectorized_mod(
         events_tensor, width=128, height=128, visualize=0, decay=decay)
     # spikes = e2v.get_event_frames_decay(events_tensor)
+    # spikes = torch.tensor(spikes)
     spikes = encode_spikes_from_frames(spikes, decay=decay)
     # time_interval = 1/60  # 10 ms per frame (time interval in microseconds)
     # decay = 0.009         # Decay factor for potential
@@ -198,6 +201,8 @@ if __name__ == "__main__":
     # file_path = "/home/rlwagun/Files/action_count_in_events3/all_code/time_series/artificial_data/individual/class2/*.csv"
     # file_path = "/home/rlwagun/Files/action_count_in_events3/all_code/time_series/artificial_data/combined_same_class/*.csv"
     # files = sorted(glob.glob(file_path))
+    files = sorted(glob.glob(f"/home/rlwagun/Desktop/swinging-only/*.csv")) # cnt zero
+    
     
     model = load_model(weights_path, device)
     for file in files:

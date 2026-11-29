@@ -18,6 +18,18 @@ def plot_heatmap(dist: np.ndarray, log_scale: bool = False) -> np.ndarray:
     heatmap = cv2.applyColorMap(heatmap, cv2.COLORMAP_VIRIDIS)
     return heatmap
 
+def plot_heatmap1(dist: np.ndarray, log_scale: bool = False) -> np.ndarray:
+    """Plot the temporal self-similarity matrix into an OpenCV image."""
+    np.fill_diagonal(dist, np.nan)
+    if log_scale:
+        dist = np.log(1 + dist)
+    dist = -dist # Invert the distance
+    zmin, zmax = np.nanmin(dist), np.nanmax(dist)
+    heatmap = (dist - zmin) / (zmax - zmin) # Normalize into [0, 1]
+    heatmap = np.nan_to_num(heatmap, nan=1)
+    heatmap = np.clip(heatmap * 255, 0, 255).astype(np.uint8)
+    heatmap = cv2.applyColorMap(heatmap, cv2.COLORMAP_VIRIDIS)
+    return heatmap, zmin, zmax
 
 def plot_pca(embeddings: List[np.ndarray]) -> np.ndarray:
     """Plot the 1D PCA of the embeddings into an OpenCV image."""
@@ -64,3 +76,39 @@ def plot_repetitions(frames: List[np.ndarray], counts: List[float], periodicity:
             frame = np.concatenate([frame, pcanvas], axis=1)
         out_frames.append(frame)
     return out_frames
+
+
+import matplotlib.pyplot as plt 
+import matplotlib.ticker as ticker
+
+def plot_heatmap_with_colorbar(dist: np.ndarray, log_scale: bool = False, save_path = None):
+    dist_dup = dist.copy()
+    
+    np.fill_diagonal(dist, np.nan)
+    if log_scale:
+        dist = np.log(1 + dist)
+    dist = -dist
+    zmin, zmax = np.nanmin(dist), np.nanmax(dist)
+    normed = (dist - zmin) / (zmax - zmin)
+    normed = np.nan_to_num(normed, nan=1)
+
+    plt.figure(figsize=(8, 6))
+    img = plt.imshow(normed, cmap='viridis', origin='upper')
+    
+    cbar = plt.colorbar(img, label='Distance value')
+    # Set ticks in [0,1] and format their labels to map back to original scale
+    cbar_ticks = np.linspace(0, 1, 6)  # 6 ticks from 0 to 1
+    cbar.set_ticks(cbar_ticks)
+    cbar.set_ticklabels([f"{zmin + t*(zmax - zmin):.2f}" for t in cbar_ticks])
+
+    plt.title('Temporal Self-Similarity Matrix Heatmap')
+    plt.xlabel('Time')
+    plt.ylabel('Time')
+    # return plot_heatmap(dist, log_scale=True)
+    if save_path:
+        plt.savefig(save_path, bbox_inches='tight', dpi=300)
+        print(f"Figure saved to: {save_path}")
+        
+    plt.show()
+    # image_t = plot_heatmap(dist_dup, log_scale)
+    return normed   
